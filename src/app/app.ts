@@ -2,6 +2,7 @@ import { createSfx, type Sfx } from '../audio/sfx';
 import { CONFIG } from '../config';
 import { createCourse, type Course } from '../game/course';
 import { evaluateDuel, type DuelStatus } from '../game/duel';
+import { createRunner } from '../game/runner';
 import { createGame, poseOf, stepGame, type Game, type Pose } from '../game/world';
 import { startCamera, CameraError, type Camera } from '../input/camera';
 import {
@@ -136,10 +137,30 @@ export function startApp(): void {
   let fps = 60;
 
   // Backdrop for the menu: the first frames of a course, just for something to look at.
+  // The runner jogs along an obstacle-free copy of a course, weaving between lanes.
   const backdrop = (() => {
-    const game = createGame(1234);
-    return { game, view: createPlayerView(STYLES[0] as PlayerStyle), prev: poseOf(game.runner) };
+    const real = createCourse(1234);
+    const course: Course = { ...real, chunk: (i) => ({ ...real.chunk(i), obstacles: [] }) };
+    const game = createGame(1234, CONFIG, course);
+    return {
+      game,
+      view: createPlayerView(STYLES[0] as PlayerStyle),
+      prev: poseOf(game.runner),
+      acc: 0,
+    };
   })();
+
+  function stepBackdrop(now: number, dt: number): void {
+    backdrop.acc += dt;
+    const swing = Math.sin(now / 1700);
+    const lane = swing > 0.45 ? 1 : swing < -0.45 ? -1 : 0;
+    while (backdrop.acc >= CONFIG.stepMs) {
+      backdrop.prev = poseOf(backdrop.game.runner);
+      stepGame(backdrop.game, { lane, jump: false, crouch: false });
+      backdrop.acc -= CONFIG.stepMs;
+      if (backdrop.game.runner.distance > 600) backdrop.game.runner = createRunner();
+    }
+  }
 
   gl.resize();
   hud.setMuted(settings.muted);
@@ -157,7 +178,7 @@ export function startApp(): void {
     phase = 'menu';
     hud.setHudVisible(false);
     hud.previewHost.style.display = 'none';
-    hud.showScreen(screens.menu(best));
+    hud.showScreen(screens.menu(best), true);
   }
 
   function showSettings(from: 'menu' | 'paused'): void {
@@ -387,6 +408,7 @@ export function startApp(): void {
     if (now < endAt) return;
     const s = session;
     phase = 'results';
+    hud.setHudVisible(false);
     resultsAt = now;
     hud.screen.classList.remove('clear');
     if (s.mode === 'solo') {
@@ -725,9 +747,18 @@ export function startApp(): void {
       );
     } else {
       const rect = layout(1)[0] as Rect;
-      backdrop.view.render(gl, backdrop.game, backdrop.prev, 1, now, rect, {
-        reduceMotion: settings.reduceMotion,
-      });
+      stepBackdrop(now, dt);
+      backdrop.view.render(
+        gl,
+        backdrop.game,
+        backdrop.prev,
+        backdrop.acc / CONFIG.stepMs,
+        now,
+        rect,
+        {
+          reduceMotion: settings.reduceMotion,
+        },
+      );
     }
 
     if (debugOn && now - debugAt > 200) {

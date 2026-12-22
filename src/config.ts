@@ -14,7 +14,7 @@ export const CONFIG = {
   inputBufferMs: 120,
   // 80 m (PRD example: 40 m) so that a chunk fits two reaction gaps at top speed. See DECISIONS.md.
   chunkLength: 80,
-  tierEveryChunks: 3,
+  tierEveryChunks: 2,
   maxTier: 3,
 
   // speed (units per second)
@@ -36,6 +36,7 @@ export const CONFIG = {
   runnerHalfWidth: 0.35,
   runnerHalfDepth: 0.4,
   obstacleHalfDepth: 0.6,
+  blockHalfDepth: 2.5, // a block is a 5 m train car
   laneHitFraction: 0.45, // obstacle half-width as a fraction of laneWidth
   headOnFraction: 0.3, // within this fraction of an obstacle's lane centre a block hit is head-on
   lowHeight: 0.8,

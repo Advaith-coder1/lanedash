@@ -12,7 +12,8 @@ export type HitResult = 'none' | 'stumble' | 'caught';
 
 /** Collision of the runner against one obstacle. `caught` = head-on with a tall block. */
 export function testCollision(box: RunnerBox, o: Obstacle, cfg: Config = CONFIG): HitResult {
-  if (Math.abs(box.distance - o.z) > cfg.obstacleHalfDepth + cfg.runnerHalfDepth) return 'none';
+  const halfDepth = o.kind === 'block' ? cfg.blockHalfDepth : cfg.obstacleHalfDepth;
+  if (Math.abs(box.distance - o.z) > halfDepth + cfg.runnerHalfDepth) return 'none';
   const dx = Math.abs(box.x - o.lane * cfg.laneWidth);
   if (dx >= cfg.laneWidth * cfg.laneHitFraction + cfg.runnerHalfWidth) return 'none';
 

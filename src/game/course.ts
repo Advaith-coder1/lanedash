@@ -100,8 +100,8 @@ const mixed: Pattern = (rng) => {
 
 const PATTERNS_BY_TIER: readonly (readonly Pattern[])[] = [
   [single],
-  [single, alternating],
-  [single, alternating, fence, corridor],
+  [single, alternating, blockWall],
+  [single, alternating, fence, corridor, blockWall],
   [single, alternating, fence, corridor, blockWall, mixed],
 ];
 

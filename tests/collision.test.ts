@@ -23,6 +23,14 @@ describe('testCollision', () => {
     expect(testCollision(box({ distance: 110 }), ob('block'))).toBe('none');
   });
 
+  it('a block is a long train car: hit anywhere along its length, not beyond', () => {
+    expect(testCollision(box({ distance: 100 - 2.2 }), ob('block'))).toBe('caught');
+    expect(testCollision(box({ distance: 100 + 2.2 }), ob('block'))).toBe('caught');
+    expect(testCollision(box({ distance: 100 + 3.1 }), ob('block'))).toBe('none');
+    // a low barrier is thin
+    expect(testCollision(box({ distance: 100 + 2.2 }), ob('low'))).toBe('none');
+  });
+
   it('ignores obstacles in other lanes', () => {
     expect(testCollision(box({ x: 0 }), ob('low', 1))).toBe('none');
     expect(testCollision(box({ x: CONFIG.laneWidth }), ob('block', 0))).toBe('none');

@@ -12,7 +12,7 @@ import type { Lane, PlayerInput } from '../src/input/types';
 function nextRow(game: Game, d: number): Row | null {
   const base = Math.floor(d / CONFIG.chunkLength);
   for (let i = base; i <= base + 2; i++) {
-    for (const row of game.course.chunk(i).rows) if (row.z > d - 1.5) return row;
+    for (const row of game.course.chunk(i).rows) if (row.z > d - 3.5) return row; // stay put until clear of a train car
   }
   return null;
 }

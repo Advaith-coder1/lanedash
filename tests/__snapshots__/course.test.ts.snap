@@ -16,17 +16,16 @@ exports[`course determinism > matches a golden snapshot of the first chunks for 
     "154.31:nnh",
   ],
   [
-    "187.71:lnn",
-    "200.57:hnn",
-    "212.75:nnh",
-    "230.95:hnn",
+    "185.54:nnl",
+    "196.64:nln",
+    "208.82:nnh",
+    "237.64:nbb",
   ],
   [
-    "260.91:nln",
-    "271.67:lnn",
-    "284.54:nln",
-    "298.62:nnh",
-    "311.14:nhn",
+    "264.17:bbn",
+    "283.87:nln",
+    "294.91:nnl",
+    "308.75:lnn",
   ],
 ]
 `;

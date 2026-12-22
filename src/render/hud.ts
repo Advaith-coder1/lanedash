@@ -16,7 +16,7 @@ export interface Hud {
   setLayout(players: number): void;
   update(players: HudPlayer[], best: number, gapText: string): void;
   cue(playerIndex: number, text: string): void;
-  showScreen(html: string): void;
+  showScreen(html: string, light?: boolean): void;
   hideScreen(): void;
   setHudVisible(visible: boolean): void;
   setMuted(muted: boolean): void;
@@ -52,8 +52,10 @@ export function createHud(root: HTMLElement): Hud {
   const panels: Panel[] = [0, 1].map(() => {
     const p = el('div', 'panel', layer);
     const name = el('div', 'panel-name', p);
+    const pill = el('div', 'coin-pill', p);
+    el('span', 'coin-icon', pill);
+    const coins = el('span', 'coin-count', pill);
     const distance = el('div', 'hud-line', p);
-    const coins = el('div', 'hud-line', p);
     const score = el('div', 'hud-score', p);
     const chaser = el('div', 'hud-chaser', p);
     const cue = el('div', 'hud-cue', p);
@@ -118,17 +120,17 @@ export function createHud(root: HTMLElement): Hud {
         set(p, 'name', p.name, players === 2 ? `${h.icon} ${h.label}` : '');
         p.name.style.color = h.color;
         set(p, 'dist', p.distance, `${Math.floor(r.distance)} m`);
-        set(p, 'coins', p.coins, `● ${r.coins}`);
+        set(p, 'coins', p.coins, String(r.coins));
         set(p, 'score', p.score, String(r.score));
         if (r.alive && r.chaserMs > 0) {
           p.chaser.style.display = 'block';
-          set(p, 'chaser', p.chaser, `Chaser! Run clean ${Math.ceil(r.chaserMs / 1000)}s`);
+          set(p, 'chaser', p.chaser, `Inspector behind you! ${Math.ceil(r.chaserMs / 1000)}s`);
           p.chaser.style.opacity = String(0.55 + 0.45 * (r.chaserMs / CONFIG.chaserWindowMs));
         } else {
           p.chaser.style.display = 'none';
         }
       }
-      best.textContent = `Best ${Math.max(bestScore, list[0]?.runner.score ?? 0)}`;
+      best.textContent = `BEST ${Math.max(bestScore, list[0]?.runner.score ?? 0)}`;
       gap.style.display = gapText ? 'block' : 'none';
       gap.textContent = gapText;
     },
@@ -140,7 +142,8 @@ export function createHud(root: HTMLElement): Hud {
       void p.cue.offsetWidth; // restart the CSS animation
       p.cue.classList.add('show');
     },
-    showScreen(html) {
+    showScreen(html, light = false) {
+      screen.classList.toggle('light', light);
       screen.innerHTML = html;
       screen.style.display = 'flex';
       screen.scrollTop = 0;

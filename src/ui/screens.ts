@@ -6,16 +6,18 @@ const btn = (action: string, label: string, cls = '') =>
   `<button class="btn ${cls}" data-action="${action}">${label}</button>`;
 
 export function menu(best: number): string {
-  return `<h1>Lane Dash</h1>
-    <p class="sub">Run with your whole body. Lean to change lane, jump, crouch.</p>
+  return `<div class="logo"><span>LANE</span><span>DASH</span></div>
+    <p class="sub">Run the rails with your whole body!</p>
     <div class="menu">
-      ${btn('solo-camera', 'Play Solo <small>camera</small>', 'primary')}
-      ${btn('duel-camera', 'Play 1v1 <small>side by side, camera</small>', 'primary')}
-      ${btn('solo-keys', 'Solo <small>keyboard / touch</small>')}
-      ${btn('duel-keys', '1v1 <small>keyboard: WASD vs arrows</small>')}
-      <div class="row">${btn('settings', 'Settings')}${btn('howto', 'How to play')}${btn('credits', 'Credits')}</div>
+      ${btn('solo-camera', 'PLAY <small>solo · use your camera</small>', 'green big')}
+      ${btn('duel-camera', '1 vs 1 <small>side by side · one camera</small>', 'blue big')}
+      <div class="row">
+        ${btn('solo-keys', 'Solo <small>keys / touch</small>', 'orange')}
+        ${btn('duel-keys', '1v1 <small>WASD vs arrows</small>', 'orange')}
+      </div>
+      <div class="row">${btn('settings', '⚙ Settings', 'round')}${btn('howto', '? How to play', 'round')}${btn('credits', 'Credits', 'round')}</div>
     </div>
-    ${best > 0 ? `<p class="hint">Solo best: ${best}</p>` : ''}`;
+    ${best > 0 ? `<p class="bestline">★ Best score ${best}</p>` : ''}`;
 }
 
 export function howto(): string {
@@ -35,7 +37,7 @@ export function howto(): string {
     1v1: player 1 uses WASD, player 2 the arrow keys. <b>Touch:</b> swipe.</p>
     <p class="hint">Tips: good light, plain background, steady camera. On a phone use landscape and
     prop it up 2-3 metres away. Clear the floor and don't jump near furniture or each other.</p>
-    ${btn('back', 'Back', 'primary')}`;
+    ${btn('back', 'Back', 'blue')}`;
 }
 
 export function credits(): string {
@@ -44,7 +46,7 @@ export function credits(): string {
     <p>3D rendering by <b>Three.js</b> (MIT). Pose tracking by <b>MediaPipe Pose Landmarker</b>
     (Apache 2.0).</p>
     <p>Lane Dash is not affiliated with or based on any existing commercial game.</p>
-    ${btn('back', 'Back', 'primary')}`;
+    ${btn('back', 'Back', 'blue')}`;
 }
 
 export function safety(duel: boolean): string {
@@ -54,7 +56,7 @@ export function safety(duel: boolean): string {
     <p class="notice"><b>Clear the space around you.</b> Don't jump near furniture${duel ? ' or each other' : ''}.
     Every move has a gentler alternative: use Settings for seated mode, or play with the keyboard.</p>
     <div class="menu">
-      ${btn('start-camera', 'Start camera', 'primary')}
+      ${btn('start-camera', 'START CAMERA', 'green big')}
       ${btn('fallback-keys', 'Use keyboard instead')}
       ${btn('back', 'Back')}
     </div>`;
@@ -68,7 +70,7 @@ export function cameraError(msg: string): string {
   return `<h1>Camera problem</h1>
     <p>${msg}</p>
     <p class="hint">You can still play with the keyboard, or check the browser's camera permission and try again.</p>
-    <div class="menu">${btn('fallback-keys', 'Play with keyboard', 'primary')}${btn('retry-camera', 'Try again')}${btn('quit', 'Back to menu')}</div>`;
+    <div class="menu">${btn('fallback-keys', 'Play with keyboard', 'green')}${btn('retry-camera', 'Try again')}${btn('quit', 'Back to menu')}</div>`;
 }
 
 export function setup(duel: boolean, seated: boolean): string {
@@ -105,7 +107,7 @@ export function paused(camera: boolean, reason?: string): string {
   return `<h1>${reason ? 'Step back into the frame' : 'Paused'}</h1>
     ${reason ? `<p class="big-msg">${reason}</p>` : ''}
     <div class="menu">
-      ${btn('resume', 'Resume', 'primary')}
+      ${btn('resume', 'RESUME', 'green big')}
       ${camera ? btn('recalibrate', 'Recalibrate') : ''}
       ${btn('settings', 'Settings')}
       ${btn('quit', 'Quit to menu')}
@@ -123,10 +125,10 @@ function stats(r: RunnerState): string {
 
 export function resultsSolo(r: RunnerState, best: number, newBest: boolean): string {
   const why = r.caughtBy === 'head-on' ? 'You ran into a block.' : 'The chaser caught you.';
-  return `<h1>Caught!</h1><p>${why}</p>
-    <p class="huge">${r.score}</p><p>${stats(r)}</p>
+  return `<h1>Busted!</h1><p>${why}</p>
+    <div class="card"><p class="small">SCORE</p><p class="huge">${r.score}</p><p>${stats(r)}</p></div>
     <p>${newBest ? '<b>New best!</b>' : `Best: ${best}`}</p>
-    <div class="menu">${btn('again', 'Run again', 'primary')}${btn('quit', 'Menu')}</div>`;
+    <div class="menu">${btn('again', 'PLAY AGAIN', 'green big')}${btn('quit', 'Menu', 'round')}</div>`;
 }
 
 export function resultsDuel(a: RunnerState, b: RunnerState, status: DuelStatus): string {
@@ -144,7 +146,7 @@ export function resultsDuel(a: RunnerState, b: RunnerState, status: DuelStatus):
     `<div class="col ${win ? 'win' : ''}"><h2>${label}</h2><p class="huge">${r.score}</p><p>${stats(r)}</p></div>`;
   return `<h1>${banner}</h1><p>${how}</p>
     <div class="cols">${col('● P1', a, status.winner === 0)}${col('▲ P2', b, status.winner === 1)}</div>
-    <div class="menu">${btn('again', 'Rematch (new course)', 'primary')}${btn('quit', 'Menu')}</div>`;
+    <div class="menu">${btn('again', 'REMATCH <small>new course</small>', 'green big')}${btn('quit', 'Menu', 'round')}</div>`;
 }
 
 export function settingsScreen(s: Settings, camera: boolean): string {
@@ -169,6 +171,6 @@ export function settingsScreen(s: Settings, camera: boolean): string {
     '`' +
     ` in a game for the debug panel.</p>
     </div>
-    ${btn('back', 'Back', 'primary')}`
+    ${btn('back', 'Back', 'blue')}`
   );
 }
