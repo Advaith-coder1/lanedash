@@ -1,0 +1,4 @@
+{
+  "buildCommand": "npm run setup:models && npm run build",
+  "outputDirectory": "dist"
+}
