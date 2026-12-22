@@ -523,9 +523,11 @@ export function startApp(): void {
       if (phase === 'playing' || phase === 'countdown') pause();
       else if (phase === 'paused') void resume();
     } else if (e.code === 'Enter' || e.code === 'Space') {
-      if (phase === 'results')
-        hud.screen.querySelector<HTMLElement>('[data-action="again"]')?.click();
-      else if (phase === 'paused') void resume();
+      // Ignore the key briefly so mashing jump at the moment of death can't skip the results.
+      if (phase === 'results') {
+        if (performance.now() - resultsAt > 800)
+          hud.screen.querySelector<HTMLElement>('[data-action="again"]')?.click();
+      } else if (phase === 'paused') void resume();
     }
   });
 
