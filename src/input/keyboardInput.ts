@@ -15,7 +15,15 @@ export const P1_KEYS: KeyMap = {
   crouch: ['KeyS', 'ArrowDown'],
 };
 
-/** Player 2 keys for 1v1 (M3). */
+/** Player 1 keys in 1v1, where the arrow keys belong to player 2. */
+export const P1_DUEL_KEYS: KeyMap = {
+  left: ['KeyA'],
+  right: ['KeyD'],
+  jump: ['KeyW'],
+  crouch: ['KeyS'],
+};
+
+/** Player 2 keys for 1v1. */
 export const P2_KEYS: KeyMap = {
   left: ['ArrowLeft'],
   right: ['ArrowRight'],
@@ -28,6 +36,10 @@ export interface KeyboardInput {
   poll(): PlayerInput;
   reset(): void;
   dispose(): void;
+  /** For touch swipes: behave as if the key had been pressed. */
+  nudgeLane(dir: -1 | 1): void;
+  pulseJump(): void;
+  holdCrouch(ms: number): void;
 }
 
 const GAME_KEYS = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space']);
@@ -35,6 +47,7 @@ const GAME_KEYS = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'S
 export function createKeyboardInput(map: KeyMap, target: Window = window): KeyboardInput {
   let lane: Lane = 0;
   let jumpPulse = false;
+  let crouchUntil = 0;
   const held = new Set<string>();
 
   const onDown = (e: KeyboardEvent) => {
@@ -57,14 +70,24 @@ export function createKeyboardInput(map: KeyMap, target: Window = window): Keybo
       const input: PlayerInput = {
         lane,
         jump: jumpPulse,
-        crouch: map.crouch.some((k) => held.has(k)),
+        crouch: map.crouch.some((k) => held.has(k)) || performance.now() < crouchUntil,
       };
       jumpPulse = false;
       return input;
     },
+    nudgeLane(dir) {
+      lane = Math.max(-1, Math.min(1, lane + dir)) as Lane;
+    },
+    pulseJump() {
+      jumpPulse = true;
+    },
+    holdCrouch(ms) {
+      crouchUntil = performance.now() + ms;
+    },
     reset() {
       lane = 0;
       jumpPulse = false;
+      crouchUntil = 0;
       held.clear();
     },
     dispose() {

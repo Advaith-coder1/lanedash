@@ -5,130 +5,106 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
     <title>Lane Dash</title>
     <style>
-      html,
-      body {
-        margin: 0;
-        height: 100%;
-        background: #14172b;
-        overflow: hidden;
-        font-family:
-          system-ui,
-          -apple-system,
-          'Segoe UI',
-          sans-serif;
-        color: #fff;
-      }
-      #app {
-        position: fixed;
-        inset: 0;
-      }
-      canvas {
-        display: block;
-        width: 100%;
-        height: 100%;
-      }
-      #hud {
-        position: fixed;
-        inset: 0;
-        pointer-events: none;
-      }
-      .hud-stats {
-        position: absolute;
-        top: 14px;
-        left: 18px;
-        text-shadow: 0 2px 6px #000a;
-      }
-      .hud-line {
-        font-size: 20px;
-        opacity: 0.9;
-      }
-      .hud-score {
-        font-size: 38px;
-        font-weight: 800;
-        letter-spacing: 1px;
-        color: #ffb703;
-      }
-      .hud-best {
-        position: absolute;
-        top: 16px;
-        right: 18px;
-        font-size: 18px;
-        opacity: 0.8;
-        text-shadow: 0 2px 6px #000a;
-      }
-      .hud-chaser {
-        display: none;
-        position: absolute;
-        top: 14%;
-        left: 50%;
-        transform: translateX(-50%);
-        background: #e63946cc;
-        padding: 8px 18px;
-        border-radius: 999px;
-        font-weight: 700;
-        white-space: nowrap;
-      }
-      .hud-overlay {
-        display: none;
-        position: absolute;
-        inset: 0;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        text-align: center;
-        gap: 4px;
-        background: #0a0c1acc;
-        padding: 24px;
-        box-sizing: border-box;
-        pointer-events: auto;
-      }
-      .hud-overlay h1 {
-        font-size: clamp(36px, 8vw, 72px);
-        margin: 0 0 6px;
-        color: #ff8c42;
-        letter-spacing: 2px;
-      }
-      .hud-overlay p {
-        margin: 4px 0;
-        font-size: 18px;
-        max-width: 34em;
-      }
-      .hud-overlay .big {
-        font-size: 64px;
-        font-weight: 800;
-        color: #ffb703;
-        margin: 6px 0;
-      }
-      .hud-overlay .hint {
-        opacity: 0.75;
-        font-size: 15px;
-      }
-      .hud-overlay .cta {
-        margin-top: 18px;
-        font-size: 20px;
-        font-weight: 700;
-        color: #4cc9f0;
-        animation: pulse 1.4s ease-in-out infinite;
-      }
-      .hud-overlay table {
-        margin: 12px 0;
-        border-collapse: collapse;
-      }
-      .hud-overlay td {
-        padding: 4px 14px;
-        text-align: left;
-        font-size: 17px;
-      }
-      .hud-overlay td:first-child {
-        font-weight: 700;
-        color: #ffb703;
-        text-align: right;
-      }
-      @keyframes pulse {
-        50% {
-          opacity: 0.45;
-        }
-      }
+      :root { --p1: #ff8c42; --p2: #4cc9f0; --gold: #ffb703; }
+      html, body { margin: 0; height: 100%; background: #14172b; overflow: hidden; touch-action: none;
+        font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #fff; }
+      #app { position: fixed; inset: 0; }
+      canvas { display: block; }
+      #hud { position: fixed; inset: 0; pointer-events: none; }
+      button { font: inherit; color: inherit; }
+
+      .hud-layer { position: absolute; inset: 0; }
+      .panel { position: absolute; top: 0; left: 0; width: 100%; height: 100%; box-sizing: border-box;
+        padding: 12px 16px; text-shadow: 0 2px 6px #000a; }
+      .hud-layer.duel .panel:nth-child(1) { width: 50%; }
+      .hud-layer.duel .panel:nth-child(2) { left: 50%; width: 50%; }
+      .panel-name { font-size: 20px; font-weight: 800; letter-spacing: 1px; }
+      .hud-line { font-size: 20px; opacity: 0.9; }
+      .hud-score { font-size: 38px; font-weight: 800; letter-spacing: 1px; color: var(--gold); }
+      .hud-chaser { display: none; background: #e63946cc; padding: 6px 14px; border-radius: 999px;
+        font-weight: 700; font-size: 15px; width: fit-content; margin-top: 6px; }
+      .hud-cue { position: absolute; top: 30%; left: 0; width: 100%; text-align: center; font-size: 44px;
+        font-weight: 900; letter-spacing: 2px; opacity: 0; text-shadow: 0 3px 10px #000c; }
+      .hud-cue.show { animation: cue 0.9s ease-out; }
+      @keyframes cue { 0% { opacity: 1; transform: scale(1.5); } 25% { transform: scale(1); }
+        100% { opacity: 0; transform: translateY(-30px); } }
+      .divider { position: absolute; top: 0; bottom: 0; left: calc(50% - 2px); width: 4px; background: #0a0c1a; }
+      .gap-pill { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); background: #0a0c1acc;
+        padding: 6px 14px; border-radius: 999px; font-weight: 800; font-size: 16px; white-space: nowrap; }
+      .hud-best { position: absolute; top: 16px; right: 120px; font-size: 18px; opacity: 0.8;
+        text-shadow: 0 2px 6px #000a; }
+      .hud-buttons { position: absolute; top: 10px; right: 12px; display: flex; gap: 8px; pointer-events: auto; }
+      .icon-btn { width: 44px; height: 44px; border-radius: 12px; border: 0; background: #0a0c1a99;
+        font-size: 20px; cursor: pointer; }
+
+      .preview { position: absolute; right: 12px; bottom: 12px; width: min(220px, 30vw); display: none;
+        border-radius: 10px; overflow: hidden; box-shadow: 0 4px 16px #000a; z-index: 5; }
+      .preview.duel { right: 50%; transform: translateX(50%); }
+      .preview canvas { width: 100%; height: auto; display: block; }
+      .preview.big { right: 50%; bottom: auto; top: 12%; transform: translateX(50%); width: min(560px, 90vw);
+        z-index: 20; }
+
+      .debug { position: absolute; left: 8px; bottom: 8px; margin: 0; padding: 8px 10px; background: #000b;
+        font: 12px/1.4 ui-monospace, monospace; border-radius: 6px; max-width: 90vw; white-space: pre-wrap;
+        z-index: 30; }
+
+      .hud-overlay { display: none; position: absolute; inset: 0; flex-direction: column; align-items: center;
+        justify-content: center; text-align: center; gap: 6px; background: #0a0c1acc; padding: 24px;
+        box-sizing: border-box; pointer-events: auto; overflow-y: auto; z-index: 10; }
+      .hud-overlay.clear { background: transparent; pointer-events: none; }
+      .hud-overlay h1 { font-size: clamp(34px, 8vw, 68px); margin: 0 0 4px; color: var(--p1); letter-spacing: 2px; }
+      .hud-overlay h2 { margin: 6px 0; font-size: 22px; }
+      .hud-overlay p { margin: 4px 0; font-size: 18px; max-width: 36em; }
+      .sub { opacity: 0.85; }
+      .hint { opacity: 0.7; font-size: 15px !important; }
+      .notice { background: #ffffff14; padding: 10px 16px; border-radius: 10px; }
+      .huge { font-size: 64px !important; font-weight: 800; color: var(--gold); margin: 4px 0 !important; }
+      .big-msg { font-size: 28px !important; font-weight: 800; color: #ffd166; min-height: 1.2em; }
+      .menu { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; width: min(420px, 90vw); }
+      .menu.small { flex-direction: row; justify-content: center; width: auto; }
+      .menu .row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+      .btn { background: #ffffff1f; border: 2px solid #ffffff33; border-radius: 14px; padding: 12px 18px;
+        font-size: 18px; font-weight: 700; cursor: pointer; min-height: 48px; }
+      .btn small { display: block; font-weight: 400; font-size: 13px; opacity: 0.8; }
+      .btn:hover, .btn:focus-visible { background: #ffffff33; outline: none; }
+      .btn.primary { background: var(--p1); border-color: var(--p1); color: #1a1000; }
+      .btn.primary:hover, .btn.primary:focus-visible { filter: brightness(1.1); }
+      .spinner { width: 46px; height: 46px; border: 5px solid #ffffff33; border-top-color: var(--p1);
+        border-radius: 50%; animation: spin 0.9s linear infinite; margin-top: 12px; }
+      @keyframes spin { to { transform: rotate(360deg); } }
+      table { margin: 10px 0; border-collapse: collapse; }
+      td { padding: 5px 14px; text-align: left; font-size: 17px; }
+      td:first-child { font-weight: 700; color: var(--gold); text-align: right; }
+
+      .count { font-size: clamp(90px, 22vw, 220px); font-weight: 900; color: #fff;
+        text-shadow: 0 6px 24px #000c; animation: pop 1s ease-out infinite; }
+      @keyframes pop { 0% { transform: scale(1.6); opacity: 0.2; } 30% { transform: scale(1); opacity: 1; } }
+
+      .count-hint { font-size: 20px !important; font-weight: 700; text-shadow: 0 2px 8px #000; }
+      .hud-layer.duel .panel:nth-child(2) { padding-left: 64px; }
+      .setup { width: min(560px, 92vw); margin-top: 38vh; display: flex; flex-direction: column; gap: 6px; }
+      .setup h1 { font-size: clamp(28px, 6vw, 44px); }
+      .setup-row { display: grid; grid-template-columns: 70px 1fr; gap: 4px 10px; align-items: center;
+        text-align: left; font-size: 18px; }
+      .setup-row .bar { grid-column: 1 / 3; height: 10px; background: #ffffff22; border-radius: 6px; overflow: hidden; }
+      .setup-row .bar div { height: 100%; width: 0; background: var(--gold); transition: width 0.15s; }
+      .who { font-weight: 800; }
+      .who.p0 { color: var(--p1); }
+      .who.p1 { color: var(--p2); }
+
+      .cols { display: flex; gap: 18px; justify-content: center; margin: 10px 0; flex-wrap: wrap; }
+      .col { background: #ffffff14; border-radius: 14px; padding: 8px 22px; min-width: 180px; border: 3px solid transparent; }
+      .col.win { border-color: var(--gold); }
+
+      .settings { width: min(560px, 92vw); display: flex; flex-direction: column; gap: 8px; text-align: left; }
+      .field { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 17px; }
+      .field input[type='range'] { flex: 0 0 180px; }
+      .field input[type='checkbox'] { width: 24px; height: 24px; }
+      .field output { width: 40px; text-align: right; }
+
+      @media (max-width: 520px) { .hud-line { font-size: 16px; } .hud-score { font-size: 30px; }
+        .hud-best { display: none; } .menu .row .btn { flex: 1; } }
+      @media (prefers-reduced-motion: reduce) { .hud-cue.show, .count { animation: none; opacity: 1; } }
     </style>
   </head>
   <body>

@@ -43,6 +43,31 @@ export const CONFIG = {
   highTop: 2.6,
   blockHeight: 2.6,
 
+  // camera input (distances are in shoulder widths or torso lengths, so camera distance is irrelevant)
+  zoneEnter: 0.35, // lean from baseline, in shoulder widths, to enter a side lane
+  zoneExit: 0.2, // lean must drop back inside this to return to centre (hysteresis)
+  jumpRiseTorso: 0.18, // shoulders must rise this many torso lengths ...
+  jumpVelocity: 1.6, // ... at this many torso lengths per second
+  jumpCooldownMs: 450,
+  crouchDropTorso: 0.25,
+  crouchExitTorso: 0.12,
+  crouchCompress: 0.8, // torso shorter than this fraction of baseline also counts as a crouch
+  handsUpMs: 150, // seated mode: both wrists above the nose for this long = jump
+  calibrationMs: 3000,
+  holdMs: 400,
+  pauseMs: 1500,
+  minPlayerGapNorm: 0.12, // fraction of frame width
+  minShoulderWidth: 0.07, // smaller than this (fraction of frame) = too far away
+  maxShoulderWidth: 0.5, // larger than this = too close
+  calibrationStillX: 0.35, // max drift while calibrating, in shoulder widths
+  calibrationStillY: 0.2, // max drift while calibrating, in torso lengths
+  rebaselineMs: 5000, // time constant of the slow re-baseline while standing neutral
+  seatedTorsoPerShoulder: 1.35, // torso length estimate when hips are not visible
+  minVisibility: 0.5,
+  // Filter tuned for normalised image coordinates (small, fast-changing values). See TUNING.md.
+  oneEuro: { minCutoff: 2.0, beta: 6.0, dCutoff: 1.0 },
+  inferenceIntervalMs: 33, // pose inference at most ~30 Hz
+
   // coins
   coinValue: 10,
   coinSpacing: 2.5,

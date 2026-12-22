@@ -8,8 +8,9 @@ export interface Game {
   runner: RunnerState;
 }
 
-export function createGame(seed: number, cfg: Config = CONFIG): Game {
-  return { course: createCourse(seed, cfg), runner: createRunner() };
+/** Pass a shared `course` so two players in a duel race the identical track. */
+export function createGame(seed: number, cfg: Config = CONFIG, course?: Course): Game {
+  return { course: course ?? createCourse(seed, cfg), runner: createRunner() };
 }
 
 export function stepGame(game: Game, input: PlayerInput, dtMs: number = CONFIG.stepMs): void {

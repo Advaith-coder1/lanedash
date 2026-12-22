@@ -4,7 +4,7 @@ A browser endless runner you control with your **body**. Lean to change lane, ju
 
 Free to play, free to build, and your camera video never leaves your device.
 
-> Status: planning and early development. See [`docs/PRD.md`](docs/PRD.md) for the full spec and milestones.
+> Status: feature-complete against the PRD milestones M0–M4, with M5 (device testing and public release) outstanding. The camera and two-person modes have been tested with synthetic poses only, so they need a human with a camera and real phones. See [`docs/PRD.md`](docs/PRD.md) for the spec and [`docs/TESTING.md`](docs/TESTING.md) for what is and isn't verified.
 
 ## How to play
 
@@ -30,8 +30,10 @@ Free to play, free to build, and your camera video never leaves your device.
 
 ### Can't use your body, or no camera?
 
-- **Keyboard:** Player 1: `A` / `D` to change lane, `W` to jump, `S` to crouch. Player 2: arrow keys.
-- **Seated mode** (upper body only) and adjustable sensitivity are in Settings.
+- **Keyboard:** Player 1: `A` / `D` to change lane, `W` to jump, `S` to crouch. Player 2: arrow keys. (Solo also accepts the arrow keys and Space.)
+- **Touch:** swipe left/right/up/down in solo keyboard/touch mode.
+- **Seated mode** (upper body only: hands up to jump, lean forward to crouch), a flick lane mode and adjustable sensitivity are in Settings.
+- **Reduce motion** turns off screen shake, speed lines and sparkles. `M` mutes, `Esc` or `P` pauses, `` ` `` toggles the debug panel.
 
 ## Requirements
 
@@ -45,7 +47,7 @@ Free to play, free to build, and your camera video never leaves your device.
 git clone https://github.com/<your-username>/lanedash.git
 cd lanedash
 npm install
-npm run setup:models   # downloads the pose model into public/models/
+npm run setup:models   # downloads the pose model and copies the MediaPipe WASM runtime into public/
 npm run dev            # open the printed localhost URL
 ```
 
@@ -61,7 +63,7 @@ Scripts:
 | `npm run typecheck`    | TypeScript check                  |
 | `npm run setup:models` | Download the MediaPipe pose model |
 
-The pose model is **not** committed to git. `setup:models` downloads it from Google's public MediaPipe model storage. See the script for the exact URL, and check it against the current MediaPipe docs if the download fails.
+The pose model and the MediaPipe WASM runtime are **not** committed to git. `setup:models` downloads the model from Google's public MediaPipe model storage and copies the WASM files out of `node_modules`; both are then served from your own origin, so nothing is fetched from a CDN at runtime. See the script for the exact URL, and check it against the current MediaPipe docs if the download fails. The CI and Pages workflows run it before building.
 
 ## Project structure
 
