@@ -1,0 +1,32 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`course determinism > matches a golden snapshot of the first chunks for seed 1234 1`] = `
+[
+  [
+    "20.83:nln",
+    "37.83:hnn",
+    "49.11:lnn",
+    "63.33:lnn",
+    "74.30:lnn",
+  ],
+  [
+    "107.92:hnn",
+    "126.07:nhn",
+    "144.19:hnn",
+    "154.31:nnh",
+  ],
+  [
+    "187.71:lnn",
+    "200.57:hnn",
+    "212.75:nnh",
+    "230.95:hnn",
+  ],
+  [
+    "260.91:nln",
+    "271.67:lnn",
+    "284.54:nln",
+    "298.62:nnh",
+    "311.14:nhn",
+  ],
+]
+`;
